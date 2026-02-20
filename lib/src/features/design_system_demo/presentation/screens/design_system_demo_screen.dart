@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/layout/responsive_layout.dart';
 import '../../../../core/theme/app_theme_extensions.dart';
@@ -7,13 +8,19 @@ import '../../../../core/tokens/app_elevations.dart';
 import '../../../../core/tokens/app_radii.dart';
 import '../../../../core/tokens/app_sizes.dart';
 import '../../../../core/tokens/app_spacing.dart';
+import '../controllers/design_system_demo_controller.dart';
 import '../widgets/color_swatch_tile.dart';
 import '../widgets/showcase_section.dart';
 
 class DesignSystemDemoScreen extends StatelessWidget {
-  const DesignSystemDemoScreen({required this.themeModeController, super.key});
+  const DesignSystemDemoScreen({
+    required this.themeModeController,
+    required this.controller,
+    super.key,
+  });
 
   final ThemeModeController themeModeController;
+  final DesignSystemDemoController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +38,11 @@ class DesignSystemDemoScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Design System Template'),
         actions: [
+          IconButton(
+            onPressed: () => context.go('/guide'),
+            icon: const Icon(Icons.school_outlined),
+            tooltip: 'Template guide',
+          ),
           PopupMenuButton<ThemeMode>(
             onSelected: themeModeController.setThemeMode,
             icon: const Icon(Icons.palette_outlined),
@@ -182,18 +194,23 @@ class DesignSystemDemoScreen extends StatelessWidget {
   Widget _spacingSection(BuildContext context) {
     return ShowcaseSection(
       title: 'Spacing + Sizing',
-      subtitle: 'Single source of truth for dimensions.',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
-          _SpacingRow(label: 'sm', size: AppSpacing.sm),
-          SizedBox(height: AppSpacing.sm),
-          _SpacingRow(label: 'md', size: AppSpacing.md),
-          SizedBox(height: AppSpacing.sm),
-          _SpacingRow(label: 'xl', size: AppSpacing.xl),
-          SizedBox(height: AppSpacing.sm),
-          Text('buttonHeight: 44  |  inputHeight: 48  |  iconLg: 24'),
-        ],
+      subtitle: 'Backed by repository + controller for scalability.',
+      child: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final items = controller.spacingItems;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                _SpacingRow(label: items[i].name, size: items[i].value),
+                if (i < items.length - 1) const SizedBox(height: AppSpacing.sm),
+              ],
+              const SizedBox(height: AppSpacing.sm),
+              const Text('buttonHeight: 44  |  inputHeight: 48  |  iconLg: 24'),
+            ],
+          );
+        },
       ),
     );
   }

@@ -6,5 +6,5 @@ class DesignTokenShowcaseItem {
   const DesignTokenShowcaseItem({required this.name, required this.value});
 
   final String name;
-  final String value;
+  final double value;
 }

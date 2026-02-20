@@ -1,21 +1,41 @@
 # Flutter Design System Template
 
-Production-ready Material 3 design system architecture for Flutter apps.
+Production-ready Flutter design system starter for large apps, but intentionally
+simple to follow.
 
-## Highlights
+## Quick Start
 
-- Light + dark themes with semantic `ColorScheme`.
-- Scalable typography mapped to Material 3 text roles.
-- Reusable token system (spacing, sizes, radii, elevation).
-- `ThemeExtension` support for custom enterprise tokens.
-- Responsive layout helpers for mobile/tablet/desktop.
-- Component-level theming for app-wide consistency.
-- Clean architecture-inspired folder layout.
+```bash
+flutter pub get
+flutter run
+```
 
-## Flutter Version
+After launch:
 
-- Flutter stable `>=3.24.0`
-- Dart `^3.10.8`
+- `/` route: design system showcase
+- `/guide` route: how to add a new feature using this architecture
+
+## What You Get
+
+- Material 3 light/dark themes
+- Semantic color system (`ColorScheme`)
+- Token system (spacing, sizes, radii, elevation)
+- `ThemeExtension` for custom design tokens
+- Responsive helper for mobile/tablet/desktop
+- Component-level theming
+- Manual DI bootstrap (no magic)
+- `go_router` navigation shell
+- Feature-first clean architecture-inspired structure
+
+## Architecture (Simple and Scalable)
+
+- `core/` for app-wide primitives (theme, routing, DI, tokens, layout)
+- `features/<feature>/` for vertical slices
+  - `presentation/` UI + controller
+  - `domain/` entities + contracts
+  - `data/` implementations
+
+This keeps senior-level scalability while staying easy to onboard.
 
 ## Folder Structure
 
@@ -25,9 +45,13 @@ lib/
   src/
     app.dart
     core/
+      di/
+        app_dependencies.dart
       layout/
         breakpoints.dart
         responsive_layout.dart
+      routing/
+        app_router.dart
       theme/
         app_color_schemes.dart
         app_component_themes.dart
@@ -44,29 +68,54 @@ lib/
       design_system_demo/
         data/
           repositories/
-            design_token_repository.dart
+            design_token_repository_impl.dart
         domain/
           entities/
             design_token_showcase_item.dart
+          repositories/
+            design_token_repository.dart
         presentation/
+          controllers/
+            design_system_demo_controller.dart
           screens/
             design_system_demo_screen.dart
           widgets/
             color_swatch_tile.dart
             showcase_section.dart
+      template_guide/
+        presentation/
+          screens/
+            template_guide_screen.dart
 ```
 
-## Usage
+## Where To Edit What
 
-1. Run `flutter pub get`.
-2. Start the app with `flutter run`.
-3. Open `Design System Template` screen to inspect tokens and component styles.
-4. Use the palette icon in the app bar to switch `system/light/dark` modes.
+- Global theme setup:
+  - `lib/src/core/theme/app_theme.dart`
+  - `lib/src/core/theme/app_color_schemes.dart`
+  - `lib/src/core/theme/app_component_themes.dart`
+  - `lib/src/core/theme/app_typography.dart`
+- Design tokens:
+  - `lib/src/core/tokens/`
+  - `lib/src/core/theme/app_theme_extensions.dart`
+- Routing:
+  - `lib/src/core/routing/app_router.dart`
+- Dependencies (DI):
+  - `lib/src/core/di/app_dependencies.dart`
 
-## Extending The System
+## Add a New Feature (5 Steps)
 
-- Add new semantic tokens via `ThemeExtension` in
-  `lib/src/core/theme/app_theme_extensions.dart`.
-- Keep all component defaults in `app_component_themes.dart`.
-- Add new features in `lib/src/features/<feature_name>/` with
-  `presentation/domain/data` layers.
+1. Create:
+   - `features/<feature>/domain`
+   - `features/<feature>/data`
+   - `features/<feature>/presentation`
+2. Define repository contract in `domain/repositories`.
+3. Implement contract in `data/repositories`.
+4. Add a small controller in `presentation/controllers`.
+5. Register screen route in `core/routing/app_router.dart`.
+
+## Why This Template Works
+
+- No over-engineered framework or DI package
+- Clear boundaries that scale to enterprise apps
+- Easy for a new teammate to read and ship in day one
